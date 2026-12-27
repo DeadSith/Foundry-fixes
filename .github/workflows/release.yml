@@ -1,10 +1,9 @@
-# Checks every push to main. Pushing a v* tag also publishes a release with module.json and foundry-fixes.zip, which
-# is where Foundry looks for updates (the manifest and download links in module.json).
+# Checks the module and publishes a GitHub release when a v* tag is pushed. The release carries module.json and
+# foundry-fixes.zip, where Foundry looks for updates (the manifest and download links in module.json).
 name: Release
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
 
 permissions:
@@ -16,7 +15,7 @@ jobs:
     timeout-minutes: 5
     steps:
       # The repository uses SHA-256 objects. A plain clone handles that, without depending on actions/checkout's support.
-      - name: Check out the branch or tag
+      - name: Check out the tag
         run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
 
       - uses: actions/setup-node@v4
@@ -24,12 +23,9 @@ jobs:
           node-version: 22
 
       - name: Check the module
-        env:
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-        run: node .github/check.mjs "$TAG"
+        run: node .github/check.mjs "$GITHUB_REF_NAME"
 
       - name: Publish the release
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
