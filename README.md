@@ -28,8 +28,8 @@ Updates then show up when you check for updates on that screen.
 
 Commit, tag the commit with the version in `module.json`, and push both:
 
-    git tag v1.0.1
-    git push origin main v1.0.1
+    git tag v1.0.2
+    git push origin main v1.0.2
 
 GitHub Actions checks the module and publishes the release. To run the same checks first: `node .github/check.mjs`.
 

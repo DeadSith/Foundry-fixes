@@ -25,10 +25,18 @@ jobs:
       - name: Check the module
         run: node .github/check.mjs "$GITHUB_REF_NAME"
 
+      # From the tree, not the commit: git adds a commit's hash as a zip comment, and a SHA-256 hash is long enough that
+      # Foundry can't open the zip (FILE_ENDED). Without a comment the end record is exactly the last 22 bytes.
+      - name: Zip the module
+        run: |
+          git archive --format=zip --prefix=foundry-fixes/ -o foundry-fixes.zip 'HEAD^{tree}'
+          if [ "$(tail -c 22 foundry-fixes.zip | head -c 4 | od -An -tx1 | tr -d ' ')" != "504b0506" ]; then
+            echo "::error::The zip has a comment, so Foundry can't open it"; exit 1
+          fi
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git archive --format=zip --prefix=foundry-fixes/ -o foundry-fixes.zip HEAD
           gh release create "$GITHUB_REF_NAME" foundry-fixes.zip module.json \
             --repo "$GITHUB_REPOSITORY" --title "Foundry Fixes ${GITHUB_REF_NAME#v}" --generate-notes

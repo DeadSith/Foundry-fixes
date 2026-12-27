@@ -2,7 +2,7 @@
   "id": "foundry-fixes",
   "title": "Foundry Fixes",
   "description": "Small workarounds for bugs in other modules. Each fix does nothing if the module it patches is not active.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "compatibility": { "minimum": "14", "verified": "14" },
   "esmodules": ["fixes/vision-5e-recursion.mjs", "fixes/vision-5e-senses-without-vision.mjs"],
   "relationships": {
