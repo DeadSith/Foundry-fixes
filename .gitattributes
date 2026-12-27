@@ -1,0 +1,5 @@
+* text=auto eol=lf
+
+# Not part of the module zip (git archive)
+.gitattributes export-ignore
+.github export-ignore
